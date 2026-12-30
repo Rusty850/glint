@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Glint</title>
+<meta name="claude:search" content="Glint is a demo crypto wallet for phones with a glass look. You set pretend coin amounts, view price graphs from a fixed December 2026 snapshot, and try demo send, swap and receive. It holds no real money.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f7f5ff;--mute:#bdb6dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{background:#151029}
+body{min-height:100vh;color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes spin{from{opacity:0;transform:rotate(-140deg) scale(.8)}}
+main{max-width:420px;margin:auto;padding:20px 18px 130px}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px}
+.demo{font-size:13px;border:1px solid #fff8;border-radius:99px;padding:2px 10px}
+.glass{background:linear-gradient(150deg,#ffffff1f,#ffffff05 45%,#ffffff12);border:1px solid #ffffff38;box-shadow:inset 1px 1px 1px #ffffff70,inset -1px -1px 1px #ffffff30,0 12px 28px #0004;-webkit-backdrop-filter:blur(8px) saturate(190%);backdrop-filter:blur(8px) saturate(190%)}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;transition:transform .2s cubic-bezier(.3,2,.5,1)}
+button:active{transform:scale(.93)}
+.ring{width:min(290px,80vw);aspect-ratio:1;margin:28px auto;position:relative;display:grid;place-items:center;text-align:center}
+.ring i{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,#0000 92%,#000 93%);mask:radial-gradient(closest-side,#0000 92%,#000 93%);animation:spin 1s cubic-bezier(.2,.8,.2,1)}
+.ring b{display:block;font-size:clamp(28px,9vw,38px)}
+small{display:block;color:var(--mute);font-size:13px}
+.row{display:flex;width:100%;align-items:center;gap:12px;border-radius:24px;padding:14px;margin-bottom:10px;text-align:left;animation:up .5s backwards}
+.ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.name{flex:1;min-width:0}.val{text-align:right}
+nav{position:fixed;left:50%;translate:-50%;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;padding:6px;border-radius:99px;width:min(390px,calc(100% - 20px))}
+nav button{flex:1;font-size:12px;padding:6px 0;border-radius:99px}
+nav b{display:block;font-size:22px;line-height:1.2}
+dialog{color:var(--ink);width:min(420px,100%);max-width:100%;margin:auto auto 0;max-height:88%;border-radius:32px 32px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));background:#2a2248d9}
+dialog[open]{animation:sheet .4s cubic-bezier(.2,.9,.2,1)}
+@keyframes sheet{from{transform:translateY(100%)}70%{transform:translateY(-10px)}}
+dialog::backdrop{background:#0007}
+h2{font-size:22px;margin-bottom:12px}
+.f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+.f input,.f select{background:#0005;border:1px solid #ffffff40;border-radius:12px;padding:9px;width:170px}
+.f input[type=checkbox]{width:24px;height:24px}
+.go{width:100%;padding:14px;border-radius:99px;margin-top:10px;background:#7b55ffcc}
+svg{width:100%;height:170px;margin:12px 0;overflow:visible}
+path.l{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:draw 1.2s ease-out}
+p{color:var(--mute);font-size:13px;text-align:center;margin-top:12px}
+.still *,.still::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,body::after{animation:none!important;transition:none!important}}
+.brand{letter-spacing:.14em;margin-bottom:4px}
+.pin{position:fixed;left:50%;translate:-50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#151029cc;z-index:2}
+.demo.low{display:table;margin:12px auto 0}
+main{padding-bottom:160px}
+#market{margin-top:34px}
+.chips{display:flex;gap:8px;margin-bottom:10px}
+.chips button{flex:1;padding:9px;border-radius:99px;border:1px solid #ffffff30}
+.chips button[aria-pressed=true]{background:#7b55ffaa;animation:jelly .5s}
+.card{border-radius:28px;padding:16px}
+.row,nav,.card{transform-origin:center}
+.row.pop,.card.pop{animation:jelly .7s ease-out}
+.row:active{transform:scale(.96,.93)}
+nav button:active{transform:scale(1.18,.86)}
+@keyframes jelly{0%{transform:scale(.94)}40%{transform:scale(1.035,.975)}65%{transform:scale(.99,1.012)}100%{transform:none}}
+html,body{overscroll-behavior-y:none}
+svg[data-k]{touch-action:pan-y;cursor:crosshair}
+.tip{min-height:20px;color:var(--ink);font-size:14px}
+.ok{text-align:center}
+.ok svg{width:130px;height:130px;margin:8px auto;display:block;animation:boing .7s cubic-bezier(.2,1.8,.4,1)}
+.ok circle{fill:#22c55e}
+.ok .t{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:draw .45s .25s ease-out backwards}
+@keyframes boing{from{transform:scale(0)}}
+.wave{position:fixed;left:50%;top:0;width:60px;height:60px;margin:-30px;border-radius:50%;border:2px solid #fff9;box-shadow:0 0 30px #a78bfa,inset 0 0 30px #a78bfa;pointer-events:none;z-index:5}
+.find{display:block;margin-left:auto;width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1}
+.strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.strip>span{flex:none;border-radius:99px;padding:8px 14px;font-size:14px}
+.up{color:#4ade9a}.down{color:#ff6b81}
+.snap{scroll-snap-type:x mandatory}
+.snap>.card{flex:0 0 90%;scroll-snap-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid button{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:20px}
+.search{width:100%;padding:12px 16px;border-radius:99px;background:#0005;border:1px solid #ffffff40;margin-bottom:10px}
+.addr{word-break:break-all;background:#0005;border-radius:16px;padding:14px;text-align:center;font-family:ui-monospace,monospace}
+.brand{font:500 14px 'Unbounded',ui-rounded,sans-serif;letter-spacing:.22em;color:#e4dcff}
+.ico{border-radius:36%;font-size:19px;color:#fff;box-shadow:inset 0 1px 1px #ffffffa0,inset 0 -6px 10px #0003,0 4px 10px #0005;background-image:linear-gradient(150deg,#ffffff55,#ffffff00 55%)!important;text-shadow:0 1px 2px #0006}
+nav{padding:7px 10px;border-radius:30px;align-items:center}
+nav button{display:grid;justify-items:center;gap:3px;font-size:11px;color:var(--mute);padding:7px 0;border-radius:20px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:focus-visible{outline:2px solid #fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stats div{border-radius:18px;padding:12px}
+.price{font-size:32px;font-weight:700}
+button.row{color:inherit}
+body{background:linear-gradient(180deg,#2c1b5e 0,#171229 420px,#120f20)}
+.brand{text-align:center;font:600 17px -apple-system,system-ui,sans-serif;letter-spacing:.02em;margin-top:4px}
+.ring{margin:14px auto 24px}
+.pin{left:18px;translate:none;bottom:auto;top:calc(30px + env(safe-area-inset-top,0px))}
+#spin{position:fixed;left:50%;top:env(safe-area-inset-top,0px);margin-left:-13px;opacity:0;z-index:3}
+#spin i{display:block;width:26px;height:26px;border-radius:50%;border:3px solid #ffffff30;border-top-color:#fff}
+.go-spin i{animation:turn .7s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.ico{border-radius:50%;background-image:none!important;box-shadow:none}
+nav{padding:4px 8px;border-radius:24px;width:min(340px,calc(100% - 32px))}
+nav button{font-size:10px;gap:2px;padding:5px 0}
+nav svg{width:19px;height:19px}
+nav button:active{transform:scale(.94)}
+.row:active{transform:scale(.98)}
+@keyframes jelly{0%{transform:scale(.97)}60%{transform:scale(1.008)}100%{transform:none}}
+#me{position:fixed;left:18px;top:calc(24px + env(safe-area-inset-top,0px));width:42px;height:42px;border-radius:50%;font-size:22px;padding:0;overflow:hidden;z-index:2;color:#fff}
+#me img{width:100%;height:100%;object-fit:cover;display:block}
+.pin{left:68px;top:calc(34px + env(safe-area-inset-top,0px))}
+.bad{color:#ff5c6c!important;font-weight:600;font-size:15px}
+.brand{display:flex;justify-content:center;align-items:center;gap:8px}
+#logo{width:26px;height:26px;border-radius:8px}
+#logo[hidden]{display:none}
+.glass{background:#ffffff0f;border-color:#ffffff1c;box-shadow:inset 0 1px 0 #ffffff26}
+nav{width:min(300px,calc(100% - 48px));height:68px;padding:7px;border-radius:999px;background:#2b2347cc;border-color:#ffffff33}
+nav button{font-size:0;height:100%;display:grid;place-items:center;border-radius:999px;padding:0}
+nav svg,nav [data-a=swap] svg{width:25px;height:25px;margin:0;padding:0}
+nav button:active{background:#7b55ff66;color:#fff}
+.pin{z-index:2}
+main{padding-bottom:180px}
+.acts{display:flex;justify-content:center;gap:34px;margin:-4px 0 22px}
+.acts button{display:grid;justify-items:center;gap:6px;font-size:13px;padding:0}
+.acts span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.acts svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav{height:72px;width:min(290px,calc(100% - 56px));padding:6px;background:#2a2740d9;border:1px solid #8f86c066}
+nav svg{width:29px;height:29px;stroke-width:2}
+nav button{color:#8d88a8}
+nav button[aria-current=true]{color:#fff;background:radial-gradient(90% 70% at 50% 100%,#6a45f066,transparent)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;border-radius:38px;border:1px solid #cbb8ff66;box-shadow:inset 0 0 6px 1px #b69cffaa,inset 0 0 26px 4px #6f43ee66}
+nav{gap:0;background:#2b254540;-webkit-backdrop-filter:blur(14px) saturate(200%);backdrop-filter:blur(14px) saturate(200%);box-shadow:inset 1px 1px 1px #ffffff66,inset -1px -1px 1px #ffffff33,0 12px 30px #0007}
+nav button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:0;position:relative;z-index:1}
+nav button[aria-current=true],nav button:active{background:none}
+nav svg{display:block}
+#lens{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/3);border-radius:999px;background:linear-gradient(160deg,#ffffff38,#8a66ff33 50%,#ffffff1f);box-shadow:inset 1px 1px 1px #ffffffaa,inset -1px -1px 2px #c4b0ff88,0 4px 14px #6a45f055;transition:transform .55s cubic-bezier(.3,1.5,.45,1)}
+.find,#me{display:grid;place-items:center}
+.find svg,#me svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.brand{margin:-34px 0 0;min-height:30px}
+.ring{margin-top:26px}
+#toast{position:fixed;left:50%;translate:-50%;top:calc(14px + env(safe-area-inset-top,0px));z-index:6;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:99px;white-space:nowrap;background:#2c2452e6;opacity:0;transform:translateY(-90px) scale(.7);pointer-events:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+#toast.show{opacity:1;transform:none}
+#toast svg{width:30px;height:30px;padding:5px;border-radius:50%;background:#22c55e;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#toast.show path{stroke-dasharray:1;animation:draw .5s .15s ease-out backwards}
+.still #lens,.still #toast{transition:none}
+.settled .row{animation:none!important}
+</style>
+</head>
+<body>
+<button id="me" class="glass" aria-label="Profile and history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg></button>
+<div id="toast" class="glass" role="status"></div>
+<div id="spin" aria-hidden="true"><i></i></div>
+<main>
+<button class="find glass" id="find" aria-label="Search currencies"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+<h1 class="brand"><img id="logo" alt="" hidden><span id="wname">Glint</span></h1>
+<section class="ring"><i id="ring"></i><div><b id="total"></b></div></section>
+<div class="acts"><button data-a="send"><span class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>Send</button><button data-a="swap"><span class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6L6 9M15 6v12l3-3"/></svg></span>Swap</button><button data-a="receive"><span class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M15 17H7V9"/></svg></span>Receive</button></div>
+<div class="strip" id="moves" aria-label="Price change, December 20 to 27"></div>
+<div id="list"></div>
+<section id="market"><h2>Markets</h2><div class="chips" id="pick"></div><div class="strip snap" id="slides"></div><p>Swipe for more charts</p></section>
+<section><h2>Suggestions</h2><div id="ideas"></div><p>Biggest 7-day moves to December 29. Not financial advice.</p></section>
+<p id="stamp">Price snapshot, late December 2026. Not live.</p>
+</main>
+<span class="demo pin">Demo</span>
+<nav class="glass" aria-label="Sections"><i id="lens"></i><button data-a="wallet" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h10M16 13h1"/></svg>Wallet</button><button data-a="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>Markets</button><button data-a="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button></nav>
+<dialog id="sheet" class="glass"></dialog>
+<script>
+// Daily closes, December 14 to 27, 2026
+const H={BTC:[45697,44234,43989,44773,45703,47047,46406,44984,47984,46999,49188,49856,49298,49237],
+ETH:[1383,1380,1359,1435,1515,1563,1540,1486,1545,1524,1560,1588,1578,1578],
+SOL:[55.79,54.87,54.15,55.99,57.69,60.28,59.44,58.01,60.41,59.15,61.26,61.36,59.93,59.88]};
+const coins=[['BTC','Bitcoin',49237,'#f59324','₿'],['ETH','Ethereum',1577.6,'#627eea','Ξ'],['SOL','Solana',59.88,'#9b4dff','S'],['XRP','XRP',0.76,'#3b4256','X'],['BNB','BNB',459,'#c99700','B']];
+// Daily open, high, low, close. BTC Dec 15-27, ETH Dec 14-27, SOL Dec 14-25
+const C={BTC:'45697 46051 43647 44234,44234 45168 42478 43989,43989 46441 43819 44773,44773 46154 43818 45703,45703 47420 45678 47047,47047 47361 45712 46406,46406 46439 44472 44984,44984 49483 44620 47984,47984 48069 46096 46999,46999 49911 46879 49188,49188 50651 49086 49856,49856 50077 48648 49298,49298 50280 48912 49237',
+ETH:'1470 1489 1367 1383,1383 1421 1352 1380,1380 1412 1303 1359,1359 1505 1354 1435,1435 1534 1414 1515,1515 1588 1514 1563,1563 1581 1517 1540,1540 1541 1460 1486,1486 1583 1447 1545,1545 1548 1483 1524,1524 1601 1520 1560,1560 1624 1555 1588,1588 1593 1552 1578,1578 1615 1567 1578',
+SOL:'57.47 58.19 54.8 55.79,55.79 56.43 54.75 54.87,54.87 56.1 53 54.15,54.15 58.43 54.01 55.99,55.99 58.34 54.65 57.69,57.69 60.58 57.68 60.28,60.28 61.34 58.49 59.44,59.44 59.45 56.78 58.01,58.01 62.12 56.51 60.41,60.41 60.41 58.06 59.15,59.15 62.04 58.81 61.26,61.26 62.58 60.72 61.36'};
+let sel='BTC';
+function candles(k){
+  const d=C[k].split(',').map(x=>x.split(' ').map(Number));
+  const lo=Math.min(...d.map(x=>x[2])),hi=Math.max(...d.map(x=>x[1])),y=v=>150-(v-lo)/(hi-lo)*140,w=320/d.length;
+  return `<svg data-k="${k}" data-m="candle" viewBox="0 0 320 160" preserveAspectRatio="none" role="img" aria-label="${k} candlesticks">${d.map(([o,h,l,c],i)=>{const x=(i+.5)*w,col=c>=o?'#4ade9a':'#ff6b81';return `<path d="M${x},${y(h)}V${y(l)}" stroke="${col}"/><rect x="${x-w*.3}" y="${y(Math.max(o,c))}" width="${w*.6}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" rx="2" fill="${col}"/>`}).join('')}</svg><p class="tip">Tap a candle for its prices</p><div class="f"><small>Dec ${k==='BTC'?15:14}</small><small>Dec ${k==='SOL'?25:27}</small></div>`;
+}
+// Straight-line fit of the closes, extended 7 days
+function trend(k){
+  const d=H[k],n=d.length,mx=(n-1)/2,my=d.reduce((a,b)=>a+b)/n;
+  const m=d.reduce((a,v,i)=>a+(i-mx)*(v-my),0)/d.reduce((a,v,i)=>a+(i-mx)**2,0);
+  const end=my+m*(n+6-mx),all=[...d,end],lo=Math.min(...all),hi=Math.max(...all),y=v=>150-(v-lo)/(hi-lo)*140,x=i=>i/(n+6)*320;
+  return `<svg viewBox="0 0 320 160" preserveAspectRatio="none" role="img" aria-label="${k} trend line"><path class="l" pathLength="1" d="M${d.map((v,i)=>x(i)+','+y(v)).join('L')}" stroke="${coin(k)[3]}"/><path d="M${x(n-1)},${y(d[n-1])}L320,${y(end)}" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" fill="none"/></svg><p>Trend by January 3: $${end.toLocaleString('en-US',{maximumFractionDigits:2})}. A straight line through past prices, not a real forecast.</p>`;
+}
+function market(){
+  const chips=(list,on)=>list.map(v=>`<button data-v="${v}" aria-pressed="${v===on}">${v}</button>`).join('');
+  $('pick').innerHTML=chips(Object.keys(H),sel);
+  $('slides').innerHTML=[['Line',chart],['Candles',candles],['Trend',trend]].map(([t,fn])=>`<div class="glass card"><b>${sel} ${t.toLowerCase()}</b>${fn(sel)}</div>`).join('');
+}
+coins.push(['TRX','TRON',0.286,'#e0313c','T'],['DOGE','Dogecoin',0.0465,'#b59a30','Ð'],['LINK','Chainlink',7.5,'#2a5ada','L'],['ADA','Cardano',0.123,'#2454c7','A'],['LTC','Litecoin',39.7,'#5f6f94','Ł'],['AVAX','Avalanche',5.55,'#e84142','A'],['DOT','Polkadot',0.52,'#e6007a','●'],['XLM','Stellar',0.11,'#44495c','*'],['NEAR','NEAR Protocol',2.3,'#1f8f6f','N']);
+// price, 24h %, 7d %, market cap (CoinGecko figures via news-brief.com, December 29, 2026)
+const S={BTC:[48172,-.93,7.24,969.4],ETH:[1542,.12,5.84,188.7],SOL:[59.46,.82,4.62,35.49],XRP:[.749,-1.69,2.1,47.75],BNB:[458,.02,4.27,60.22],TRX:[.2863,1.15,2.96,27.23],DOGE:[.04593,-2.42,-1.6,7.22],LINK:[7.5,.17,-.37,5.84],ADA:[.1223,-.14,-.22,4.6],LTC:[39.83,-.92,-4.8,3.11],AVAX:[5.55,-.28,-.48,2.48],DOT:[.516,.01,-1.01,.887],XLM:[.1087,-.8,-1.62,3.89],NEAR:[2.22,3.88,6.21,2.92]};
+for(const c of coins)c[2]=S[c[0]][0];
+const pct=v=>`<b class="${v<0?'down':'up'}">${v<0?'▼':'▲'} ${Math.abs(v).toFixed(2)}%</b>`;
+function mini(k){
+  const [p,day,week]=S[k],d=[p/(1+week/100),p/(1+day/100),p],lo=Math.min(...d),hi=Math.max(...d),y=v=>130-(v-lo)/(hi-lo||1)*110;
+  return `<svg viewBox="0 0 320 160" preserveAspectRatio="none" role="img" aria-label="${k} change over 7 days"><path class="l" pathLength="1" d="M0,${y(d[0])}L274,${y(d[1])}L320,${y(d[2])}" stroke="${week<0?'#ff6b81':'#4ade9a'}"/></svg><div class="f"><small>7 days ago</small><small>Dec 29</small></div><p>Three points only, worked out from the 24h and 7d changes.</p>`;
+}
+function coinPage(k){
+  const c=coin(k),[p,day,week,cap]=S[k],box=(l,v)=>`<div class="glass"><small>${l}</small>${v}</div>`;
+  open(c[1],`<div class="f">${icon(c)}<span class="price">$${p.toLocaleString('en-US',{maximumFractionDigits:5})}</span>${pct(day)}</div>${H[k]?chart(k):mini(k)}<div class="stats">${box('24 hours',pct(day))}${box('7 days',pct(week))}${box('Market cap','$'+cap+'B')}${box('You hold',amt(held[k])+' '+k)}</div><p>Figures from December 29, 2026. Not live.</p>`);
+}
+const start={BTC:0.5,ETH:4,SOL:60,XRP:0,BNB:0};
+let held={...start},opt={hide:false,still:false};
+try{Object.assign(held,JSON.parse(localStorage.getItem('glint')));Object.assign(opt,JSON.parse(localStorage.getItem('glint-opt')))}catch(e){}
+for(const [k] of coins)held[k]=Number(held[k])||0;
+const $=id=>document.getElementById(id),sheet=$('sheet');
+const coin=k=>coins.find(c=>c[0]===k);
+const money=v=>'$'+v.toLocaleString('en-US',{maximumFractionDigits:2});
+const usd=n=>opt.hide?'••••':n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const amt=n=>opt.hide?'••':+n.toFixed(8);
+// Icons: cryptocurrency-icons 0.18.1 (CC0)
+const ICONS={"BTC": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iI0Y3OTMxQSIvPjxwYXRoIGZpbGw9IiNGRkYiIGZpbGwtcnVsZT0ibm9uemVybyIgZD0iTTIzLjE4OSAxNC4wMmMuMzE0LTIuMDk2LTEuMjgzLTMuMjIzLTMuNDY1LTMuOTc1bC43MDgtMi44NC0xLjcyOC0uNDMtLjY5IDIuNzY1Yy0uNDU0LS4xMTQtLjkyLS4yMi0xLjM4NS0uMzI2bC42OTUtMi43ODNMMTUuNTk2IDZsLS43MDggMi44MzljLS4zNzYtLjA4Ni0uNzQ2LS4xNy0xLjEwNC0uMjZsLjAwMi0uMDA5LTIuMzg0LS41OTUtLjQ2IDEuODQ2czEuMjgzLjI5NCAxLjI1Ni4zMTJjLjcuMTc1LjgyNi42MzguODA1IDEuMDA2bC0uODA2IDMuMjM1Yy4wNDguMDEyLjExLjAzLjE4LjA1N2wtLjE4My0uMDQ1LTEuMTMgNC41MzJjLS4wODYuMjEyLS4zMDMuNTMxLS43OTMuNDEuMDE4LjAyNS0xLjI1Ni0uMzEzLTEuMjU2LS4zMTNsLS44NTggMS45NzggMi4yNS41NjFjLjQxOC4xMDUuODI4LjIxNSAxLjIzMS4zMThsLS43MTUgMi44NzIgMS43MjcuNDMuNzA4LTIuODRjLjQ3Mi4xMjcuOTMuMjQ1IDEuMzc4LjM1N2wtLjcwNiAyLjgyOCAxLjcyOC40My43MTUtMi44NjZjMi45NDguNTU4IDUuMTY0LjMzMyA2LjA5Ny0yLjMzMy43NTItMi4xNDYtLjAzNy0zLjM4NS0xLjU4OC00LjE5MiAxLjEzLS4yNiAxLjk4LTEuMDAzIDIuMjA3LTIuNTM4em0tMy45NSA1LjUzOGMtLjUzMyAyLjE0Ny00LjE0OC45ODYtNS4zMi42OTVsLjk1LTMuODA1YzEuMTcyLjI5MyA0LjkyOS44NzIgNC4zNyAzLjExem0uNTM1LTUuNTY5Yy0uNDg3IDEuOTUzLTMuNDk1Ljk2LTQuNDcuNzE3bC44Ni0zLjQ1Yy45NzUuMjQzIDQuMTE4LjY5NiAzLjYxIDIuNzMzeiIvPjwvZz48L3N2Zz4=", "ETH": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iIzYyN0VFQSIvPjxnIGZpbGw9IiNGRkYiIGZpbGwtcnVsZT0ibm9uemVybyI+PHBhdGggZmlsbC1vcGFjaXR5PSIuNjAyIiBkPSJNMTYuNDk4IDR2OC44N2w3LjQ5NyAzLjM1eiIvPjxwYXRoIGQ9Ik0xNi40OTggNEw5IDE2LjIybDcuNDk4LTMuMzV6Ii8+PHBhdGggZmlsbC1vcGFjaXR5PSIuNjAyIiBkPSJNMTYuNDk4IDIxLjk2OHY2LjAyN0wyNCAxNy42MTZ6Ii8+PHBhdGggZD0iTTE2LjQ5OCAyNy45OTV2LTYuMDI4TDkgMTcuNjE2eiIvPjxwYXRoIGZpbGwtb3BhY2l0eT0iLjIiIGQ9Ik0xNi40OTggMjAuNTczbDcuNDk3LTQuMzUzLTcuNDk3LTMuMzQ4eiIvPjxwYXRoIGZpbGwtb3BhY2l0eT0iLjYwMiIgZD0iTTkgMTYuMjJsNy40OTggNC4zNTN2LTcuNzAxeiIvPjwvZz48L2c+PC9zdmc+", "SOL": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIj48Y2lyY2xlIGZpbGw9IiM2NkY5QTEiIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIvPjxwYXRoIGQ9Ik05LjkyNSAxOS42ODdhLjU5LjU5IDAgMDEuNDE1LS4xN2gxNC4zNjZhLjI5LjI5IDAgMDEuMjA3LjQ5N2wtMi44MzggMi44MTVhLjU5LjU5IDAgMDEtLjQxNS4xNzFINy4yOTRhLjI5MS4yOTEgMCAwMS0uMjA3LS40OThsMi44MzgtMi44MTV6bTAtMTAuNTE3QS41OS41OSAwIDAxMTAuMzQgOWgxNC4zNjZjLjI2MSAwIC4zOTIuMzE0LjIwNy40OThsLTIuODM4IDIuODE1YS41OS41OSAwIDAxLS40MTUuMTdINy4yOTRhLjI5MS4yOTEgMCAwMS0uMjA3LS40OTdMOS45MjUgOS4xN3ptMTIuMTUgNS4yMjVhLjU5LjU5IDAgMDAtLjQxNS0uMTdINy4yOTRhLjI5MS4yOTEgMCAwMC0uMjA3LjQ5OGwyLjgzOCAyLjgxNWMuMTEuMTA5LjI2LjE3LjQxNS4xN2gxNC4zNjZhLjI5MS4yOTEgMCAwMC4yMDctLjQ5OGwtMi44MzgtMi44MTV6IiBmaWxsPSIjRkZGIi8+PC9nPjwvc3ZnPg==", "XRP": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iIzIzMjkyRiIvPjxwYXRoIGQ9Ik0yMy4wNyA4aDIuODlsLTYuMDE1IDUuOTU3YTUuNjIxIDUuNjIxIDAgMDEtNy44OSAwTDYuMDM1IDhIOC45M2w0LjU3IDQuNTIzYTMuNTU2IDMuNTU2IDAgMDA0Ljk5NiAwTDIzLjA3IDh6TTguODk1IDI0LjU2M0g2bDYuMDU1LTUuOTkzYTUuNjIxIDUuNjIxIDAgMDE3Ljg5IDBMMjYgMjQuNTYyaC0yLjg5NUwxOC41IDIwYTMuNTU2IDMuNTU2IDAgMDAtNC45OTYgMGwtNC42MSA0LjU2M3oiIGZpbGw9IiNGRkYiLz48L2c+PC9zdmc+", "BNB": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGcgZmlsbD0ibm9uZSI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNGM0JBMkYiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMTIuMTE2IDE0LjQwNEwxNiAxMC41MmwzLjg4NiAzLjg4NiAyLjI2LTIuMjZMMTYgNmwtNi4xNDQgNi4xNDQgMi4yNiAyLjI2ek02IDE2bDIuMjYtMi4yNkwxMC41MiAxNmwtMi4yNiAyLjI2TDYgMTZ6bTYuMTE2IDEuNTk2TDE2IDIxLjQ4bDMuODg2LTMuODg2IDIuMjYgMi4yNTlMMTYgMjZsLTYuMTQ0LTYuMTQ0LS4wMDMtLjAwMyAyLjI2My0yLjI1N3pNMjEuNDggMTZsMi4yNi0yLjI2TDI2IDE2bC0yLjI2IDIuMjZMMjEuNDggMTZ6bS0zLjE4OC0uMDAyaC4wMDJWMTZMMTYgMTguMjk0bC0yLjI5MS0yLjI5LS4wMDQtLjAwNC4wMDQtLjAwMy40MDEtLjQwMi4xOTUtLjE5NUwxNiAxMy43MDZsMi4yOTMgMi4yOTN6Ii8+PC9nPjwvc3ZnPg==", "TRX": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIj48Y2lyY2xlIGZpbGw9IiNFRjAwMjciIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIvPjxwYXRoIGQ9Ik0yMS45MzIgOS45MTNMNy41IDcuMjU3bDcuNTk1IDE5LjExMiAxMC41ODMtMTIuODk0LTMuNzQ2LTMuNTYyem0tLjIzMiAxLjE3bDIuMjA4IDIuMDk5LTYuMDM4IDEuMDkzIDMuODMtMy4xOTJ6bS01LjE0MiAyLjk3M2wtNi4zNjQtNS4yNzggMTAuNDAyIDEuOTE0LTQuMDM4IDMuMzY0em0tLjQ1My45MzRsLTEuMDM4IDguNThMOS40NzIgOS40ODdsNi42MzMgNS41MDJ6bS45Ni40NTVsNi42ODctMS4yMS03LjY3IDkuMzQzLjk4My04LjEzM3oiIGZpbGw9IiNGRkYiLz48L2c+PC9zdmc+", "DOGE": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iI0MzQTYzNCIvPjxwYXRoIGZpbGw9IiNGRkYiIGQ9Ik0xMy4yNDggMTQuNjFoNC4zMTR2Mi4yODZoLTQuMzE0djQuODE4aDIuNzIxYzEuMDc3IDAgMS45NTgtLjE0NSAyLjY0NC0uNDM3LjY4Ni0uMjkxIDEuMjI0LS42OTQgMS42MTUtMS4yMWE0LjQgNC40IDAgMDAuNzk2LTEuODE1IDExLjQgMTEuNCAwIDAwLjIxLTIuMjUyIDExLjQgMTEuNCAwIDAwLS4yMS0yLjI1MiA0LjM5NiA0LjM5NiAwIDAwLS43OTYtMS44MTVjLS4zOTEtLjUxNi0uOTMtLjkxOS0xLjYxNS0xLjIxLS42ODYtLjI5Mi0xLjU2Ny0uNDM3LTIuNjQ0LS40MzdoLTIuNzIxdjQuMzI1em0tMi43NjYgMi4yODZIOXYtMi4yODVoMS40ODJWOGg2LjU0OWMxLjIxIDAgMi4yNTcuMjEgMy4xNDIuNjI3Ljg4NS40MTkgMS42MDcuOTkgMi4xNjggMS43MTUuNTYuNzI0Ljk3NyAxLjU3MiAxLjI1IDIuNTQzLjI3My45NzEuNDA5IDIuMDEuNDA5IDMuMTE1YTExLjQ3IDExLjQ3IDAgMDEtLjQxIDMuMTE1Yy0uMjcyLjk3LS42ODkgMS44MTktMS4yNSAyLjU0My0uNTYuNzI1LTEuMjgyIDEuMjk2LTIuMTY3IDEuNzE1LS44ODUuNDE4LTEuOTMzLjYyNy0zLjE0Mi42MjdoLTYuNTQ5di03LjEwNHoiLz48L2c+PC9zdmc+", "LINK": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIj48Y2lyY2xlIGZpbGw9IiMyQTVBREEiIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIvPjxwYXRoIGQ9Ik0xNiA2bC0xLjc5OSAxLjA1NUw5LjMgOS45NDUgNy41IDExdjEwbDEuNzk5IDEuMDU1IDQuOTQ3IDIuODlMMTYuMDQ1IDI2bDEuNzk5LTEuMDU1IDQuODU3LTIuODlMMjQuNSAyMVYxMWwtMS43OTktMS4wNTUtNC45MDItMi44OUwxNiA2em0tNC45MDIgMTIuODl2LTUuNzhMMTYgMTAuMjJsNC45MDIgMi44OXY1Ljc4TDE2IDIxLjc4bC00LjkwMi0yLjg5eiIgZmlsbD0iI0ZGRiIvPjwvZz48L3N2Zz4=", "ADA": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+PGRlZnM+PGZpbHRlciB4PSItNy41JSIgeT0iLTYlIiB3aWR0aD0iMTE1LjUlIiBoZWlnaHQ9IjExNy4yJSIgZmlsdGVyVW5pdHM9Im9iamVjdEJvdW5kaW5nQm94IiBpZD0iYSI+PGZlT2Zmc2V0IGR5PSIuNSIgaW49IlNvdXJjZUFscGhhIiByZXN1bHQ9InNoYWRvd09mZnNldE91dGVyMSIvPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249Ii41IiBpbj0ic2hhZG93T2Zmc2V0T3V0ZXIxIiByZXN1bHQ9InNoYWRvd0JsdXJPdXRlcjEiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAuMjA0MjU3MjQ2IDAiIGluPSJzaGFkb3dCbHVyT3V0ZXIxIi8+PC9maWx0ZXI+PHBhdGggZD0iTTE1LjcyNSA2LjA2Yy40NzktLjI0NyAxLjA2NC4zMjQuODEuNzk1LS4xNDkuMzg0LS43MS40ODYtLjk5Ni4xOTMtLjMwMy0uMjgtLjIwNC0uODM2LjE4Ni0uOTg5em0tNS4xNTUuNTQ2Yy4yOTEtLjExOC42Ni4xNDQuNjMuNDU3LjAzLjMzOC0uMzkuNTg4LS42ODcuNDI3LS4zOTMtLjE1LS4zNDgtLjc3OC4wNTctLjg4NHptMTAuNTU4Ljg5M2MtLjQ1NS0uMDU0LS41MjctLjc1OC0uMDktLjkuMzQtLjE2Mi42NTIuMTQzLjcwMi40Ni0uMDcyLjI3LS4zMDIuNTE4LS42MTIuNDR6bS05LjM4NSAxLjI2NWMuNDg3LS4zMDMgMS4xODEuMTQ4IDEuMTA2LjcwNS0uMDI1LjU2MS0uNzgzLjg4Ny0xLjIxMS41MDctLjQxNC0uMjk4LS4zNTEtLjk4Mi4xMDUtMS4yMTJ6bTcuNDMuMzIyYy4yMTctLjU1IDEuMDk3LS41NjggMS4zNDQtLjAzMi4yNDUuNDE3LS4wNTYuOTM0LS40OTEgMS4wNzYtLjU3Ny4xMDYtMS4xMjQtLjUwOC0uODUzLTEuMDQ0em0tNC4wNjkgMS4wMTNjLS4wMDUtLjQ3NC40MzMtLjgyNi44OS0uODU5LjMwNC4wNi42MzQuMTg3Ljc2NC40ODguMjQzLjQxNi4wMjcuOTg3LS40MSAxLjE3OC0uMi4xMS0uNDM4LjA2OS0uNjU2LjA1Ni0uMzMzLS4xNi0uNjE0LS40NzctLjU4OC0uODYzem0tNy42NjYuNjljLjQ0NS0uMjcgMS4wNDUuMjIuODc2LjY5Ni0uMDkyLjQxMS0uNjU0LjU3OC0uOTc1LjMxNi0uMzQzLS4yNDYtLjI4OS0uODM3LjEtMS4wMTN6bTE2LjQ2Mi0uMDAyYy4zNzctLjI4OCAxIC4wNDMuOTU0LjUxMS4wMjYuNDI3LS41MTMuNzUtLjg4Ny41My0uNDEyLS4xODMtLjQ1NS0uODA3LS4wNjctMS4wNHptLTYuNjQuODUxYy42MjItLjIyIDEuMzYyLjA0MyAxLjcxNi41OS40NjguNjY3LjIyIDEuNjgzLS41MDcgMi4wNjYtLjc1Mi40NTMtMS44NTEuMDctMi4xMy0uNzU4LS4zMTUtLjc0LjE0NS0xLjY2Ni45Mi0xLjg5OHptLTMuNjUzLjA3M2MuNjktLjMyIDEuNjE5LS4wNTIgMS45NTIuNjQyLjM5Mi42NzYuMDg5IDEuNjE3LS42MTIgMS45NjYtLjcwMi4zOTMtMS42OTMuMDk1LTIuMDMyLS42My0uMzgxLS43MDItLjA0My0xLjY1NS42OTItMS45Nzh6TTkuOTUgMTIuOTRjLjA1My0uNDM3LjQ3Mi0uNzIyLjg5NS0uNzUyYS45OC45OCAwIDAxLjg3Ljg1N2MtLjAzLjQ1LS4zODMuODg4LS44NjcuODg2LS41MzMuMDQ1LTEtLjQ3Ny0uODk4LS45OTF6bTEwLjgwMi0uNjU2Yy41NDctLjMxMyAxLjMwNi4xNDIgMS4yODIuNzYuMDM3LjY1NS0uODAzIDEuMTE2LTEuMzQ3LjczMi0uNTY2LS4zMi0uNTIyLTEuMjIuMDY1LTEuNDkyem0tOC42MyAyLjMwN2MuNjM4LS4xNzMgMS4zNy4xMjMgMS42ODMuNzAxLjM0My41ODIuMjAzIDEuMzktLjMzIDEuODE4LS42ODUuNjI2LTEuOTQ2LjM3NC0yLjMxLS40OC0uNDE5LS43ODMuMDktMS44MzMuOTU2LTIuMDR6bTYuOTI3LS4wMDNjLjYyMS0uMTc1IDEuMzUxLjA2IDEuNjg1LjYxNy40NDIuNjM3LjIzMSAxLjU4OC0uNDI2IDEuOTk4LS42OS40NzctMS43NTYuMjI3LTIuMTM2LS41MTktLjQ2LS43NzEuMDAzLTEuODYxLjg3Ny0yLjA5NnptLTExLjA0LjcyNmMuNTUyLS4yMDUgMS4xNjQuMzk0Ljk0LjkzMy0uMTM2LjQ5LS44MzkuNjcyLTEuMjAyLjMxLS40MjUtLjM0LS4yNjgtMS4wOTUuMjYyLTEuMjQzem0xNC45NjkuNzgyYS44MzYuODM2IDAgMDEuNzg4LS44NzRjLjM3OC4wNi43NDYuMzYuNzE2Ljc2NS4wMzUuNTM1LS42Mi44OTgtMS4wODQuNjQ3LS4yMTctLjEwOS0uMzI4LS4zMjgtLjQyLS41Mzh6TTUuMjk0IDE1LjU4Yy4zMzItLjE0My43NDMuMTQuNjY3LjUwMy0uMDE4LjQxMS0uNjM1LjU3LS44NjEuMjI2LS4yLS4yMzktLjA4LS42MDYuMTk0LS43M3ptMjAuOTQ5LS4wMDljLjIzNC0uMTYzLjYxLS4wNDYuNzAyLjIyMy4xNTcuMjk0LS4xMzEuNjk2LS40NjcuNjQ3LS40NzIuMDQyLS42MjQtLjY2NS0uMjM1LS44N3ptLTEyLjMxNyAxLjk3M2MuODc0LS4yMjMgMS44MTQuNDk0IDEuODIgMS4zOC4wNTYuODk1LS44NyAxLjY4OC0xLjc2NCAxLjQ4Mi0uNjkyLS4xMS0xLjIzNS0uNzY2LTEuMjEyLTEuNDUzLS4wMDItLjY1OC41MDItMS4yNyAxLjE1Ni0xLjQwOXptMy40NjItLjAwMWMuODg3LS4yNDQgMS44NTUuNDg2IDEuODQxIDEuMzkyLjA0Ny44NzgtLjg1IDEuNjQ1LTEuNzI2IDEuNDctLjgyNS0uMTA0LTEuNDMzLS45OTUtMS4yMDMtMS43ODMuMTE2LS41MjQuNTYyLS45NSAxLjA4OC0xLjA4em0tNi42NzYuNTQ1Yy42MTQtLjEwMyAxLjE5LjU3Ljk0MSAxLjE0NC0uMTgyLjYxMi0xLjA4Ni43NzctMS40ODYuMjc4LS40NjgtLjQ4LS4xMTgtMS4zNTYuNTQ1LTEuNDIyem0xMC4xNTQuMDI3Yy41NDgtLjIyNiAxLjIyLjI0IDEuMTc4LjgyNS4wMjIuNjQzLS44MDggMS4wODctMS4zNDMuNzExLS42MDctLjMzNy0uNDk2LTEuMzMuMTY1LTEuNTM2em0yLjgzOCAyLjhjLS4yMTQtLjM5My4xNzUtLjkxNC42Mi0uODQxLjIyLS4wMDQuMzc1LjE2Ny41MTYuMzExLjAyOS4yMzMuMDc4LjUxMS0uMTE5LjY5LS4yNjcuMzMzLS44NzIuMjM4LTEuMDE3LS4xNnptLTE2LjI2OC0uNzMyYy40MTUtLjI3MSAxLjAxMi4xMzQuOTE4LjYxLS4wNS40MjMtLjU5LjY2NC0uOTQ1LjQyNC0uMzgyLS4yMTctLjM2OC0uODM2LjAyNy0xLjAzNHptOC4xOTMuODgzYy41NDMtLjIzNSAxLjIzNS4yMyAxLjE4My44MTguMDQuNjUtLjgxNSAxLjEtMS4zNDYuNzEtLjU5LS4zMzUtLjQ5MS0xLjMyMS4xNjMtMS41Mjh6bS0zLjc5NC44NzFjLjQ2Mi0uMjM5IDEuMDgyLjE3NCAxLjA0LjY4NC4wMTQuNDE4LS40Ljc3NC0uODIuNzEyLS4zNDctLjAwNy0uNTczLS4zMTQtLjY4NS0uNjA1LjAwNi0uMzE3LjEzOS0uNjcuNDY1LS43OXptNy42ODYuMDA4Yy40NzYtLjI5IDEuMTUyLjEyNiAxLjEwNy42Ny4wMTIuNTctLjc1Mi45MzQtMS4xOTUuNTYtLjQyOC0uMjkzLS4zNzYtLjk5Ny4wODgtMS4yM3ptMS4zMzcgMy4yNWMtLjIxMi0uMzE0LjAzNy0uNjkzLjM4LS43NjUuMjc3LjA1NS41Ny4yNi41MTEuNTc0LS4wNC40MjctLjY3NC41NTctLjg5MS4xOTJ6bS0xMC42MTEtLjI3M2MuMDg0LS4yNS4yODgtLjQ5Ny41ODctLjQzMi40MzUuMDMuNTY0LjY3Ni4xODMuODc1LS4zNDIuMjI3LS43NC0uMDg0LS43Ny0uNDQzem01LjEyLjI4N2MuMDgzLS4zNy41NjgtLjU0OS44ODgtLjM1My4yMTIuMDkuMjc0LjMyMi4zMjguNTJhOC44MjIgOC44MjIgMCAwMC0uMDguMzFjLS4xMzEuMTUyLS4zLjMwNS0uNTE4LjMtLjQwNS4wNDctLjc3MS0uNDA0LS42MTktLjc3N3oiIGlkPSJiIi8+PC9kZWZzPjxnIGZpbGw9Im5vbmUiPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjE2IiBmaWxsPSIjMEQxRTMwIi8+PHVzZSBmaWxsPSIjMDAwIiBmaWx0ZXI9InVybCgjYSkiIHhsaW5rOmhyZWY9IiNiIi8+PHVzZSBmaWxsPSIjRkZGIiB4bGluazpocmVmPSIjYiIvPjwvZz48L3N2Zz4=", "LTC": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjE2IiBmaWxsPSIjQkZCQkJCIi8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTEwLjQyNyAxOS4yMTRMOSAxOS43NjhsLjY4OC0yLjc1OSAxLjQ0NC0uNThMMTMuMjEzIDhoNS4xMjlsLTEuNTE5IDYuMTk2IDEuNDEtLjU3MS0uNjggMi43NS0xLjQyNy41NzEtLjg0OCAzLjQ4M0gyM0wyMi4xMjcgMjRIOS4yNTJ6Ii8+PC9nPjwvc3ZnPg==", "AVAX": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxjaXJjbGUgZmlsbD0iI0U4NDE0MiIgZmlsbC1ydWxlPSJub256ZXJvIiBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiLz48cGF0aCBkPSJNMTEuNTE4IDIyLjc1SDguNDljLS42MzYgMC0uOTUgMC0xLjE0Mi0uMTIzQS43Ny43NyAwIDAxNyAyMi4wMjVjLS4wMTItLjIyNi4xNDUtLjUwMy40Ni0xLjA1NWw3LjQ3Mi0xMy4xOTNjLjMxOC0uNTYuNDgtLjg0LjY4Mi0uOTQ0YS43Ny43NyAwIDAxLjY5OCAwYy4yMDMuMTA0LjM2NC4zODQuNjgyLjk0NGwxLjUzNiAyLjY4Ni4wMDguMDE0Yy4zNDMuNi41MTcuOTA2LjU5MyAxLjIyNmEyLjI2IDIuMjYgMCAwMTAgMS4wNjZjLS4wNzYuMzIzLS4yNDkuNjMtLjU5NyAxLjI0bC0zLjkyNiA2Ljk1LS4wMS4wMTdjLS4zNDYuNjA2LS41Mi45MTMtLjc2NCAxLjE0NWEyLjI4NCAyLjI4NCAwIDAxLS45My41NGMtLjMxOS4wODktLjY3NS4wODktMS4zODcuMDg5em03LjY0MyAwaDQuMzM2Yy42NCAwIC45NjIgMCAxLjE1NC0uMTI2YS43NjguNzY4IDAgMDAuMzQ4LS42MDdjLjAxMS0uMjE5LS4xNDItLjQ4NC0uNDQzLTEuMDA1bC0uMDMyLS4wNTQtMi4xNzItMy43MjItLjAyNS0uMDQyYy0uMzA1LS41MTctLjQ2LS43NzgtLjY1Ny0uODc5YS43NjIuNzYyIDAgMDAtLjY5MyAwYy0uMi4xMDQtLjM2LjM3Ny0uNjc4LjkyNWwtMi4xNjUgMy43MjItLjAwNy4wMTNjLS4zMTcuNTQ4LS40NzYuODIxLS40NjQgMS4wNDZhLjc3Ny43NzcgMCAwMC4zNDguNjA2Yy4xODguMTIzLjUxLjEyMyAxLjE1LjEyM3oiIGZpbGw9IiNGRkYiLz48L2c+PC9zdmc+", "DOT": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIj48Y2lyY2xlIGZpbGw9IiNFNjAwN0EiIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIvPjxwYXRoIGQ9Ik0xNi4yNzIgNi42MjVjLTMuNzA3IDAtNi43MzYgMy4wMTItNi43MzYgNi43MzYgMCAuNzQ5LjEyNCAxLjQ4LjM1NiAyLjE5MmEuOTUuOTUgMCAwMDEuMTk0LjU4OS45NS45NSAwIDAwLjU4OC0xLjE5NCA0Ljc0NSA0Ljc0NSAwIDAxLS4yNjctMS43M2MuMDcxLTIuNTEyIDIuMTAzLTQuNTggNC42MTYtNC43MDRhNC44NiA0Ljg2IDAgMDE1LjExNSA0Ljg0NyA0Ljg2MiA0Ljg2MiAwIDAxLTQuNTggNC44NDhzLS45NDUuMDUzLTEuNDA4LjEyNWMtLjIzMi4wMzUtLjQxLjA3MS0uNTM1LjA4OS0uMDU0LjAxOC0uMTA3LS4wMzYtLjA5LS4wOWwuMTYxLS43ODMuODczLTQuMDI4YS45MzQuOTM0IDAgMDAtLjcxMi0xLjEwNS45MzQuOTM0IDAgMDAtMS4xMDUuNzEzcy0yLjEwMyA5LjgwMi0yLjEyMSA5LjkwOWEuOTM0LjkzNCAwIDAwLjcxMyAxLjEwNS45MzQuOTM0IDAgMDAxLjEwNS0uNzEzYy4wMTctLjEwNy4zMDMtMS40MDguMzAzLTEuNDA4YTIuMzY3IDIuMzY3IDAgMDExLjk5Ni0xLjg1NCAyMS40MyAyMS40MyAwIDAxMS4wNTEtLjA4OSA2Ljc0NCA2Ljc0NCAwIDAwNi4yMi02LjcxOWMwLTMuNzI0LTMuMDMtNi43MzYtNi43MzctNi43MzZ6bS40ODEgMTUuNTA1YTEuMTIyIDEuMTIyIDAgMDAtMS4zMzYuODczYy0uMTI1LjYwNi4yNSAxLjIxMi44NzMgMS4zMzdhMS4xMjIgMS4xMjIgMCAwMDEuMzM3LS44NzRjLjEyNC0uNjIzLS4yNS0xLjIxMi0uODc0LTEuMzM2eiIgZmlsbD0iI0ZGRiIvPjwvZz48L3N2Zz4=", "XLM": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yMy4xMyA5LjI5MmwtMi40IDEuMjI0LTExLjU5OCA1LjkwN0E2LjkwOSA2LjkwOSAwIDAxMTkuMzUgOS40OThsMS4zNzQtLjcuMjA1LS4xMDVhOC40MzkgOC40MzkgMCAwMC0xMy4zNzEgNy40NzIgMS41MzUgMS41MzUgMCAwMS0uODM0IDEuNDg0bC0uNzI1LjM3djEuNzI0bDIuMTM0LTEuMDg4LjY5MS0uMzUzLjY4MS0uMzQ3IDEyLjIyNi02LjIzIDEuMzc0LS42OTkgMi44NC0xLjQ0N1Y3Ljg1NkwyMy4xMyA5LjI5MnptMi44MTYgMi4wMTJMMTAuMjAxIDE5LjMybC0xLjM3NC43TDYgMjEuNDYzdjEuNzIzbDIuODA4LTEuNDMgMi40MDEtMS4yMjQgMTEuNjEtNS45MTZhNi45MDkgNi45MDkgMCAwMS0xMC4yMjkgNi45M2wtLjA4NS4wNDUtMS40OS43NmE4LjQzOSA4LjQzOSAwIDAwMTMuMzcyLTcuNDc1IDEuNTM2IDEuNTM2IDAgMDEuODMzLTEuNDgzbC43MjYtLjM3di0xLjcxOHoiIGZpbGw9IiNGRkYiLz48L2c+PC9zdmc+"};
+const icon=c=>ICONS[c[0]]?`<img class="ico" src="${ICONS[c[0]]}" alt="">`:`<span class="ico" style="background:${c[3]}">${c[4]}</span>`;
+const save=()=>{try{localStorage.setItem('glint',JSON.stringify(held));localStorage.setItem('glint-opt',JSON.stringify(opt))}catch(e){}};
+let shown=0,frame,past=[],photo='';
+try{past=JSON.parse(localStorage.getItem('glint-log'))||[];photo=localStorage.getItem('glint-photo')||''}catch(e){}
+function draw(){
+  document.documentElement.classList.toggle('still',opt.still);
+  const t=coins.reduce((s,[k,,p])=>s+held[k]*p,0);
+  let at=0;const parts=[];
+  for(const [k,,p,c] of coins){const share=t?held[k]*p/t*100:0;if(share){parts.push(`${c} ${at}% ${at+share}%`);at+=share}}
+  $('ring').style.background=t?`conic-gradient(${parts.join()})`:'#ffffff30';
+  cancelAnimationFrame(frame);
+  const from=shown,t0=performance.now();
+  const tick=now=>{const x=opt.still?1:Math.min(1,Math.max(0,(now-t0)/700));shown=from+(t-from)*(1-(1-x)**3);$('total').textContent=usd(shown);if(x<1)frame=requestAnimationFrame(tick)};
+  tick(t0);
+  $('list').innerHTML=coins.filter((c,i)=>i<5||held[c[0]]>0).map((c,i)=>`<button class="row glass" data-c="${c[0]}" style="animation-delay:${i*70}ms">${icon(c)}<span class="name">${c[1]}<small>${usd(c[2]).replace('••••','Hidden')} ${pct(S[c[0]][1])}</small></span><span class="val">${amt(held[c[0]])} ${c[0]}<small>${usd(held[c[0]]*c[2])}</small></span></button>`).join('');
+}
+function chart(k){
+  const d=H[k];if(!d)return '<p>No price history loaded for this coin.</p>';
+  const lo=Math.min(...d),hi=Math.max(...d),c=coin(k)[3],ch=(d.at(-1)/d[0]-1)*100;
+  const path=d.map((v,i)=>`${i?'L':'M'}${i/(d.length-1)*320},${150-(v-lo)/(hi-lo)*140}`).join('');
+  return `<svg data-k="${k}" data-m="line" viewBox="0 0 320 160" preserveAspectRatio="none" role="img" aria-label="${k} daily price"><path d="${path}L320,160L0,160Z" fill="${c}" opacity=".18"/><path class="l" pathLength="1" d="${path}" stroke="${c}"/></svg><p class="tip">Tap the chart for a price</p><div class="f"><small>Dec 14</small><small>Dec 27</small></div><p>Low $${lo.toLocaleString()}, high $${hi.toLocaleString()}, change ${ch>0?'+':''}${ch.toFixed(1)}%</p>`;
+}
+const options=sel=>coins.map(c=>`<option value="${c[0]}"${c[0]===sel?' selected':''}>${c[1]}</option>`).join('');
+const field=(label,el)=>`<label class="f">${label}${el}</label>`;
+function open(title,html){
+  sheet.innerHTML=`<h2>${title}</h2>${html}<button class="go" data-x>Close</button><span class="demo low">Demo</span>`;
+  if(!sheet.open)sheet.showModal();
+}
+function slideTo(a){
+  const i=['wallet','markets','settings'].indexOf(a),lens=$('lens');
+  for(const b of document.querySelectorAll('nav [data-a]'))b.setAttribute('aria-current',b.dataset.a===a);
+  lens.style.transform=`translateX(${i*100}%)`;
+  if(!opt.still)lens.animate?.([{scale:'1 1'},{scale:'1.22 .84'},{scale:'.94 1.06'},{scale:'1 1'}],{duration:550,easing:'ease-out'});
+}
+function action(a){
+  if(a==='settings'&&$('lens').style.transform!=='translateX(200%)'){slideTo(a);setTimeout(()=>action(a),320);return}
+  if(a==='wallet'||a==='markets'){
+    slideTo(a);
+    if(a==='wallet')scrollTo({top:0,behavior:'smooth'});else $('market').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  if(a==='settings'){
+    open('Settings',coins.map(c=>field(c[1],`<input type="number" inputmode="decimal" min="0" step="any" data-s="${c[0]}" value="${held[c[0]]}">`)).join('')+field('Wallet name',`<input data-w="name" maxlength="18" value="${wallet.name.replace(/[&<>"]/g,'')}">`)+field('Wallet icon','<input data-w="icon" type="file" accept="image/*">')+'<p id="wmsg" class="bad" role="status"></p>'+field('Hide balances',`<input type="checkbox" data-o="hide"${opt.hide?' checked':''}>`)+field('Turn off animations',`<input type="checkbox" data-o="still"${opt.still?' checked':''}>`)+'<button class="go" data-reset>Reset amounts</button>');
+    return;
+  }
+  if(a==='receive'){open('Receive','<input class="search" type="search" data-q="tiles" placeholder="Search currencies" aria-label="Search currencies"><div class="grid" id="found">'+tiles('')+'</div>');return}
+  const title={send:'Send',swap:'Swap',receive:'Receive'}[a];
+  open(title,field(a==='swap'?'From':'Coin',`<select id="from">${options('BTC')}</select>`)+(a==='swap'?field('To',`<select id="to">${options('ETH')}</select>`):'')+(a==='send'?field('To address','<input id="to-addr" autocomplete="off" autocapitalize="off" spellcheck="false">'):'')+field('Amount','<input id="n" type="number" inputmode="decimal" min="0" step="any">')+`<button class="go" data-do="${a}">${title}</button><p id="msg" role="status"></p>`);
+}
+function run(a){
+  const from=$('from').value,n=Number($('n').value),say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
+  if(a==='send'&&!$('to-addr').value.trim())return say('Enter a wallet address.');
+  if(!(n>0&&n<=1e9))return say('Enter an amount above zero.');
+  if(a!=='receive'&&n>held[from])return say('Insufficient balance',true);
+  if(a==='swap'){
+    const to=$('to').value;if(to===from)return say('Pick two different coins.');
+    held[to]+=n*coin(from)[2]/coin(to)[2];
+  }
+  held[from]+=a==='receive'?n:-n;
+  save();draw();
+  log(a==='send'?'Sent':'Swapped',a==='swap'?`${+n.toFixed(8)} ${from} to ${$('to').value}`:`${+n.toFixed(8)} ${from}`);
+  const done={send:'Sent',swap:'Swap successful',receive:'Received'}[a];
+  const line=a==='swap'?`${+n.toFixed(8)} ${from} to ${+(n*coin(from)[2]/coin($('to').value)[2]).toFixed(8)} ${$('to').value}`:`${+n.toFixed(8)} ${from}`+(a==='send'?` to<br><small>${past[0].addr.replace('Sent to > ','')}</small>`:'');
+  open(done,`<div class="ok"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path class="t" pathLength="1" d="M28 52l15 15 30-33"/></svg><b>${line}</b></div>`);
+  navigator.vibrate?.(30);
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-a]');if(b)action(b.dataset.a)};
+$('list').onclick=e=>{const b=e.target.closest('[data-c]');if(b)coinPage(b.dataset.c)};
+sheet.onclick=e=>{
+  const d=e.target.dataset;
+  if('x' in d||e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)sheet.close();
+  else if(d.do)run(d.do);
+  else if('reset' in d){held={...start};save();draw();action('settings')}
+};
+sheet.onchange=e=>{
+  const d=e.target.dataset;
+  if(d.s){const n=Number(e.target.value),old=held[d.s];held[d.s]=n>0?Math.min(n,1e9):0;if(held[d.s]>old)log('Received',`${+(held[d.s]-old).toFixed(8)} ${d.s}`)}
+  else if(d.o)opt[d.o]=e.target.checked;
+  else return;
+  save();draw();
+};
+draw();
+market();
+$('pick').onclick=e=>{if(e.target.dataset.v){sel=e.target.dataset.v;market()}};
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('pop',e.isIntersecting)),{threshold:.6});
+seen.observe($('slides'));
+// Fixed week of price data, so it reads the same on every visit
+$('moves').innerHTML=Object.entries(H).map(([k,d])=>{const v=d[13]-d[6],up=v>=0;return `<span class="glass">${k} <b class="${up?'up':'down'}">${up?'▲ +':'▼ −'}${money(Math.abs(v))}</b> 7d</span>`}).join('');
+const pickList=q=>coins.filter(c=>(c[0]+' '+c[1]).toLowerCase().includes(q.toLowerCase()));
+const tiles=q=>pickList(q).map(c=>`<button class="glass" data-r="${c[0]}">${icon(c)}<span>${c[0]}</span></button>`).join('')||'<p>No match</p>';
+const rows=q=>pickList(q).map(c=>`<button class="row glass" data-coin="${c[0]}">${icon(c)}<span class="name">${c[1]}<small>${c[0]}</small></span><span class="val">$${c[2].toLocaleString('en-US',{maximumFractionDigits:5})}<small>${pct(S[c[0]][1])}</small></span></button>`).join('')||'<p>No match</p>';
+$('find').onclick=()=>open('Search','<input class="search" type="search" data-q="rows" placeholder="Search currencies" aria-label="Search currencies"><div id="found">'+rows('')+'</div>');
+sheet.addEventListener('input',e=>{const q=e.target.dataset.q;if(q)$('found').innerHTML=(q==='rows'?rows:tiles)(e.target.value)});
+// Made-up practice address in a format no blockchain accepts
+function address(k){
+  let a;try{a=localStorage.getItem('glint-addr-'+k)}catch(e){}
+  if(!a){a=`GLINT-${k}-`+Array.from(crypto.getRandomValues(new Uint16Array(4)),n=>n.toString(36).toUpperCase().padStart(4,'0')).join('-');try{localStorage.setItem('glint-addr-'+k,a)}catch(e){}}
+  return a;
+}
+function receive(k){
+  open('Receive '+k,`<div class="addr" id="addr">${address(k)}</div><p>Practice address. It can't receive real crypto.</p><button class="go" data-copy>Copy address</button>`);
+}
+sheet.addEventListener('click',e=>{
+  const t=e.target.closest('[data-r],[data-copy],[data-coin]');if(!t)return;
+  if(t.dataset.coin)coinPage(t.dataset.coin);
+  else if(t.dataset.r)receive(t.dataset.r);
+  else navigator.clipboard?.writeText($('addr').textContent).then(()=>t.textContent='Copied',()=>t.textContent='Press and hold the address to copy');
+});
+function scrub(e){
+  const g=e.target.closest?.('svg[data-k]');if(!g)return;
+  const {k,m}=g.dataset,box=g.getBoundingClientRect(),p=Math.min(1,Math.max(0,(e.clientX-box.left)/box.width));
+  let x,text;
+  if(m==='line'){const d=H[k],i=Math.round(p*(d.length-1));x=i/(d.length-1)*320;text=`Dec ${14+i}: close ${money(d[i])}`}
+  else{const d=C[k].split(','),i=Math.min(d.length-1,Math.floor(p*d.length)),[o,h,l,c]=d[i].split(' ').map(Number);x=(i+.5)*320/d.length;text=`Dec ${(k==='BTC'?15:14)+i}: open ${money(o)}, high ${money(h)}, low ${money(l)}, close ${money(c)}`}
+  let mark=g.querySelector('.mark');
+  if(!mark){mark=document.createElementNS('http://www.w3.org/2000/svg','path');mark.setAttribute('class','mark');mark.setAttribute('stroke','#fff');g.append(mark)}
+  mark.setAttribute('d',`M${x},0V160`);
+  let y;
+  if(m==='line'){const d=H[k],lo=Math.min(...d),hi=Math.max(...d);y=150-(d[Math.round(p*(d.length-1))]-lo)/(hi-lo)*140}
+  else{const d=C[k].split(',').map(v=>v.split(' ').map(Number)),lo=Math.min(...d.map(v=>v[2])),hi=Math.max(...d.map(v=>v[1]));y=150-(d[Math.min(d.length-1,Math.floor(p*d.length))][3]-lo)/(hi-lo)*140}
+  let ring=g.querySelector('.dot');
+  if(!ring){
+    ring=document.createElementNS('http://www.w3.org/2000/svg','g');ring.setAttribute('class','dot');
+    for(const [c,w] of [['#fff',13],[coin(k)[3],7]]){const q=document.createElementNS('http://www.w3.org/2000/svg','path');for(const [n,v] of [['stroke',c],['stroke-width',w],['stroke-linecap','round'],['vector-effect','non-scaling-stroke']])q.setAttribute(n,v);ring.append(q)}
+  }
+  g.append(ring);
+  for(const q of ring.children)q.setAttribute('d',`M${x},${y}h0.01`);
+  g.parentNode.querySelector('.tip').textContent=text;
+}
+addEventListener('pointerdown',scrub);
+addEventListener('pointermove',scrub);
+// Pull down past the threshold, then let go to refresh
+const main=document.querySelector('main'),spin=$('spin'),LIMIT=80;
+let startY=null,pulled=0,busy=false;
+function slide(y,ease){
+  main.style.transition=spin.style.transition=ease&&!opt.still?'transform .35s ease,opacity .35s':'none';
+  main.style.transform=y?`translateY(${y}px)`:'';
+  spin.style.opacity=Math.min(1,y/LIMIT);
+  spin.style.transform=`translateY(${y}px) rotate(${y*3}deg)`;
+}
+addEventListener('touchstart',e=>{startY=!busy&&scrollY<=0&&!sheet.open&&!e.target.closest('svg,nav,.strip')?e.touches[0].clientY:null;pulled=0},{passive:true});
+addEventListener('touchmove',e=>{if(startY===null)return;pulled=Math.max(0,Math.min(110,(e.touches[0].clientY-startY)*.5));slide(pulled)},{passive:true});
+function release(){
+  if(startY===null)return;startY=null;
+  if(pulled<LIMIT)return slide(0,true);
+  busy=true;slide(56,true);spin.classList.add('go-spin');
+  setTimeout(()=>{shown=0;draw();market();toast();spin.classList.remove('go-spin');slide(0,true);busy=false},800);
+}
+addEventListener('touchend',release,{passive:true});
+addEventListener('touchcancel',release,{passive:true});
+const fake=()=>'GLINT-'+Array.from(crypto.getRandomValues(new Uint16Array(3)),n=>n.toString(36).toUpperCase().padStart(4,'0')).join('-');
+function log(type,text){const addr=type==='Sent'?'Sent to > '+fake():type==='Received'?'Received from > '+fake():'';past.unshift({type,text,addr,at:Date.now()});past.length=Math.min(past.length,50);try{localStorage.setItem('glint-log',JSON.stringify(past))}catch(e){}}
+function face(){$('me').innerHTML=photo?`<img src="${photo}" alt="">`:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>'}
+function profile(){
+  const list=past.map(h=>`<div class="row glass"><span class="name">${h.type}<small>${new Date(h.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</small><small>${h.addr||''}</small></span><span class="val">${opt.hide?'••':h.text}</span></div>`).join('')||'<p>No activity yet.</p>';
+  open('Profile <span class="demo">Demo</span>',`<label class="go" style="display:block;text-align:center">Choose picture<input id="pic" type="file" accept="image/*" hidden></label><h2>History</h2>${list}`);
+}
+$('me').onclick=profile;
+sheet.addEventListener('change',e=>{
+  if(e.target.id!=='pic'||!e.target.files[0])return;
+  const img=new Image(),url=URL.createObjectURL(e.target.files[0]);
+  img.onload=()=>{
+    const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=128;
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,128,128);
+    photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);
+    try{localStorage.setItem('glint-photo',photo)}catch(x){}
+    face();
+  };
+  img.src=url;
+});
+$('ideas').innerHTML=Object.entries(S).sort((a,b)=>Math.abs(b[1][2])-Math.abs(a[1][2])).slice(0,4).map(([k,v])=>`<button class="row glass" data-c="${k}">${icon(coin(k))}<span class="name">${coin(k)[1]}<small>${k}</small></span><span class="val">${pct(v[2])}<small>7 days</small></span></button>`).join('');
+$('ideas').onclick=$('list').onclick;
+face();
+let wallet={name:'Glint',icon:''};
+try{Object.assign(wallet,JSON.parse(localStorage.getItem('glint-wallet')))}catch(e){}
+// Real wallet and exchange names are not allowed
+const TAKEN=/exodus|metamask|trustwallet|coinbase|phantom|ledger|binance|kraken|trezor|cryptocom|revolut|paypal|cashapp/;
+function brand(){
+  $('wname').textContent=document.title=wallet.name;
+  $('logo').hidden=!wallet.icon;if(wallet.icon)$('logo').src=wallet.icon;
+  try{localStorage.setItem('glint-wallet',JSON.stringify(wallet))}catch(e){}
+}
+function square(file,done){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=128;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,128,128);URL.revokeObjectURL(url);done(c.toDataURL('image/png'))};
+  img.src=url;
+}
+sheet.addEventListener('change',e=>{
+  const w=e.target.dataset.w;
+  if(w==='name'){
+    const v=e.target.value.trim(),bad=TAKEN.test(v.toLowerCase().replace(/[^a-z]/g,''));
+    $('wmsg').textContent=bad?'Pick a name that is not a real wallet or exchange.':'';
+    if(!bad){wallet.name=v||'Glint';brand()}
+  }else if(w==='icon'&&e.target.files[0])square(e.target.files[0],u=>{wallet.icon=u;brand()});
+});
+brand();
+document.querySelector('.acts').onclick=document.querySelector('nav').onclick;
+function toast(){
+  const t=$('toast');
+  t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Wallet refreshed<small>${liveAt?'Live prices updated '+liveAt:'Prices as of December 29'}</small></span>`;
+  t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+sheet.addEventListener('close',()=>{if($('lens').style.transform==='translateX(200%)')slideTo('wallet')});
+const IDS={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',BNB:'binancecoin',TRX:'tron',DOGE:'dogecoin',LINK:'chainlink',ADA:'cardano',LTC:'litecoin',AVAX:'avalanche-2',DOT:'polkadot',XLM:'stellar',NEAR:'near'};
+let liveAt='';
+async function live(){
+  if(document.hidden)return;
+  try{
+    const res=await fetch('https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&include_24hr_change=true&ids='+Object.values(IDS).join());
+    if(!res.ok)return;
+    const data=await res.json();
+    for(const c of coins){
+      const q=data[IDS[c[0]]];
+      if(q&&q.usd>0){c[2]=S[c[0]][0]=q.usd;if(Number.isFinite(q.usd_24h_change))S[c[0]][1]=q.usd_24h_change}
+    }
+    liveAt=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    $('stamp').textContent='Live prices from CoinGecko, updated '+liveAt+'. Charts and 7 day figures are December 2026 history.';
+    $('list').classList.add('settled');draw();
+  }catch(e){} // blocked or offline: keep the snapshot
+}
+live();setInterval(live,60000);
+addEventListener('visibilitychange',live);
+addEventListener('touchend',()=>{if(busy)live()},{passive:true});
+</script>
+</body>
+</html>
